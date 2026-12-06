@@ -1,4 +1,5 @@
 // pdf.js v4 legacy build: runs on Node 20+ (the v5+ builds need Node 22.13+).
+import './nodeCompat.js';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 /**
