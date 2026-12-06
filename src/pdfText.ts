@@ -1,4 +1,5 @@
-import { getDocumentProxy } from 'unpdf';
+// pdf.js v4 legacy build: runs on Node 20+ (the v5+ builds need Node 22.13+).
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 /**
  * Extract text from a PDF while keeping each printed line together.
@@ -6,7 +7,13 @@ import { getDocumentProxy } from 'unpdf';
  * kept as runs of spaces so column boundaries survive.
  */
 export async function pdfToLines(data: Uint8Array): Promise<{ page: number; text: string }[]> {
-  const pdf = await getDocumentProxy(data);
+  // pdf.js takes ownership of the buffer, so pass a copy.
+  const pdf = await getDocument({
+    data: new Uint8Array(data),
+    useSystemFonts: true,
+    isEvalSupported: false,
+    verbosity: 0,
+  }).promise;
   const out: { page: number; text: string }[] = [];
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
@@ -33,5 +40,6 @@ export async function pdfToLines(data: Uint8Array): Promise<{ page: number; text
       out.push({ page: p, text: line });
     }
   }
+  await pdf.destroy();
   return out;
 }
